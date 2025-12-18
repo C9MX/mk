@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لغز الوعي المفقود</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --black: #0a0a0a;
+            --dark-purple: #2a0a3a;
+            --purple: #4a1a6a;
+            --red: #d10000;
+            --neon: #ff00ff;
+            --light-neon: #ff6bff;
+        }
+
+        body {
+            background-color: var(--black);
+            color: white;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* تأثيرات الدخان والخلفية */
+        .background-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .smoke {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 0%, var(--black) 70%);
+            opacity: 0.3;
+        }
+
+        .glitch-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 49%, var(--neon) 49%, var(--neon) 51%, transparent 51%);
+            background-size: 10px 10px;
+            opacity: 0.05;
+            animation: glitch 0.5s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        /* الأقسام العامة */
+        .stage {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        /* الصفحة الرئيسية */
+        .main-title {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            color: white;
+            text-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon), 0 0 30px var(--red);
+            animation: pulse 3s infinite;
+            position: relative;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.9; }
+            50% { opacity: 1; }
+            100% { opacity: 0.9; }
+        }
+
+        .glitch-title {
+            position: relative;
+            animation: glitch-text 2s infinite;
+        }
+
+        @keyframes glitch-text {
+            0% { transform: translate(0); }
+            2% { transform: translate(-2px, 1px); }
+            4% { transform: translate(2px, -1px); }
+            6% { transform: translate(-1px, 2px); }
+            8% { transform: translate(1px, -2px); }
+            10% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            margin-bottom: 3rem;
+            color: #ccc;
+            max-width: 800px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        /* الأزرار */
+        .btn {
+            background: linear-gradient(to right, var(--purple), var(--red));
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 1rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* المرحلة الأولى - لغز النص */
+        .riddle-text {
+            font-size: 2.2rem;
+            margin-bottom: 3rem;
+            color: #eee;
+            border-left: 3px solid var(--neon);
+            padding-right: 1.5rem;
+            text-align: right;
+            line-height: 1.8;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            margin: 2rem 0;
+            color: #ff9999;
+            max-width: 800px;
+        }
+
+        .input-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem 0;
+        }
+
+        .input-answer {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.2rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--purple);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .input-answer:focus {
+            outline: none;
+            border-color: var(--neon);
+            box-shadow: 0 0 10px var(--neon);
+        }
+
+        .hint {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* المرحلة الثانية - لغز الصورة */
+        .image-riddle-container {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            margin: 2rem 0;
+            border: 2px solid var(--purple);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(74, 26, 106, 0.7);
+        }
+
+        .server-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: brightness(0.6) contrast(1.3) grayscale(0.3);
+            transition: filter 0.5s;
+        }
+
+        .image-riddle-container:hover .server-image {
+            filter: brightness(0.7) contrast(1.4) grayscale(0.2);
+        }
+
+        .click-area {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .click-area:hover {
+            opacity: 0.2;
+            background-color: rgba(255, 0, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* المرحلة الثالثة - لغز التوقيت */
+        .timer-container {
+            font-size: 5rem;
+            margin: 2rem 0;
+            color: var(--red);
+            text-shadow: 0 0 10px var(--red), 0 0 20px var(--red);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 5px;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .time-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .time-option {
+            background-color: rgba(42, 10, 58, 0.7);
+            border: 1px solid var(--purple);
+            color: white;
+            padding: 1.2rem 2.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.3rem;
+            min-width: 180px;
+        }
+
+        .time-option:hover {
+            background-color: rgba(74, 26, 106, 0.9);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 0, 255, 0.3);
+        }
+
+        .time-option.selected {
+            background-color: var(--purple);
+            box-shadow: 0 0 20px var(--neon);
+            transform: translateY(-5px);
+        }
+
+        /* النهاية */
+        .reveal-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin: 3rem 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hidden-name {
+            font-size: 0;
+            color: transparent;
+            position: relative;
+        }
+
+        .revealed-name {
+            font-size: 6rem;
+            color: white;
+            text-shadow: 0 0 20px var(--neon), 0 0 40px var(--red), 0 0 60px var(--neon);
+            letter-spacing: 15px;
+            animation: reveal 2s forwards, glow 3s infinite alternate;
+        }
+
+        @keyframes reveal {
+            0% { font-size: 0; opacity: 0; letter-spacing: 50px; }
+            100% { font-size: 6rem; opacity: 1; letter-spacing: 15px; }
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 20px var(--neon), 0 0 40px var(--red), 0 0 60px var(--neon); }
+            100% { text-shadow: 0 0 30px var(--neon), 0 0 60px var(--red), 0 0 90px var(--neon); }
+        }
+
+        .miki-text {
+            display: inline-block;
+            margin: 0 0.5rem;
+        }
+
+        .final-message {
+            font-size: 2.5rem;
+            margin: 2rem 0;
+            color: #eee;
+            max-width: 800px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .final-description {
+            font-size: 1.3rem;
+            margin: 1rem 0 3rem;
+            color: #ccc;
+            max-width: 700px;
+            line-height: 1.8;
+        }
+
+        /* رسائل التغذية الراجعة */
+        .message {
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+            font-weight: bold;
+            animation: fadeIn 0.5s;
+            max-width: 700px;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .error {
+            background-color: rgba(209, 0, 0, 0.2);
+            border: 1px solid var(--red);
+            color: #ff9999;
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.3);
+        }
+
+        .success {
+            background-color: rgba(0, 128, 0, 0.2);
+            border: 1px solid #00ff00;
+            color: #99ff99;
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+        }
+
+        .mystery {
+            background-color: rgba(74, 26, 106, 0.3);
+            border: 1px solid var(--purple);
+            color: #d4a8ff;
+            text-shadow: 0 0 5px rgba(255, 0, 255, 0.3);
+        }
+
+        /* شريط التقدم */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            z-index: 100;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, var(--purple), var(--red));
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 0 5px 5px 0;
+        }
+
+        /* التكيف مع الأجهزة المحمولة */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .subtitle { font-size: 1.5rem; }
+            .riddle-text { font-size: 1.7rem; }
+            .question-text { font-size: 1.5rem; }
+            .timer-container { font-size: 3.5rem; }
+            .revealed-name { font-size: 3rem; letter-spacing: 8px; }
+            .final-message { font-size: 1.8rem; }
+            .time-option { padding: 1rem 1.5rem; min-width: 140px; font-size: 1.1rem; }
+            .stage { padding: 1.5rem 1rem; }
+        }
+
+        /* تأثير اهتزاز عند الخطأ */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- تأثيرات الخلفية -->
+    <div class="background-effects">
+        <div class="smoke"></div>
+        <div class="glitch-effect"></div>
+    </div>
+
+    <!-- شريط التقدم -->
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <section id="stage1" class="stage active">
+        <h1 class="main-title glitch-title">؟...هل تتذكر</h1>
+        <p class="subtitle">ثلاثة أشهر من الضباب... ثلاثة أشهر من الذكريات المفقودة<br> كل ما تراه هو آثار غامضة وأسئلة بلا أجوبة</p>
+        <button class="btn" id="startBtn">
+            ابدأ الرحلة <i class="fas fa-play"></i>
+        </button>
+    </section>
+
+    <!-- المرحلة الأولى: لغز النص -->
+    <section id="stage2" class="stage">
+        <div class="riddle-text">
+            لا يُرى، لكن أثره يبقى…<br>
+            في الزوايا الهادئة ينتظر.
+        </div>
+        <p class="question-text">سؤال: هل استعدت وعيك بالكامل، أم لا تزال الذكريات مختفية منذ ثلاثة أشهر؟</p>
+        <div class="input-container">
+            <input type="text" class="input-answer" id="textAnswer" placeholder="أدخل إجابتك هنا...">
+        </div>
+        <button class="btn" id="submitTextBtn">تحقق من الإجابة</button>
+        <div id="textMessage" class="message"></div>
+        <div class="hint">تلميح: هل تتذكر العذاب الذي تعرّضت له؟ هل بدا لك كما تتذكره الآن؟</div>
+    </section>
+
+    <!-- المرحلة الثانية: لغز الذاكرة -->
+    <section id="stage3" class="stage">
+        <div class="riddle-text">
+            في الظلام تُولد الأسئلة، وفي الصمت تظهر الإجابات<br>
+         ثلاثة أشهر مضت... ماذا حدث
+        </div>
+        <p class="question-text">سؤال: ما هو الشيء الذي رأيته في الظلام؟</p>
+        <div class="input-container">
+            <input type="text" class="input-answer" id="memoryAnswer" placeholder="أدخل إجابتك هنا...">
+        </div>
+        <button class="btn" id="submitMemoryBtn">تحقق من الإجابة</button>
+        <div id="memoryMessage" class="message"></div>
+        <div class="hint">تلميح: من كان معك قبل ثلاثة أشهر، عندما ضاع منك ذلك الشيء؟</div>
+    </section>
+
+    <!-- المرحلة الثالثة: لغز التوقيت -->
+    <section id="stage4" class="stage">
+        <p class="question-text">هل تتذكر اللحظة التي بدأت فيها الهلوسة؟</p>
+        <div class="timer-container" id="timer4">23:47:15</div>
+        <p class="subtitle">اختر الوقت الذي تعتقد أنه البداية</p>
+        <div class="time-options">
+            <div class="time-option" data-time="night">عندما تُركت وحدي</div>
+            <div class="time-option" data-time="restart">الوقت مفقود من ذاكرتي</div>
+            <div class="time-option" data-time="dawn">بعد عودتي إلى MT</div>
+        </div>
+        <button class="btn" id="submitTimeBtn">تأكيد الاختيار</button>
+        <div id="timeMessage" class="message"></div>
+        <div class="hint">بعض اللحظات تمر دون شهود… وهناك تبدأ الحقيقة.</div>
+    </section>
+
+    <!-- المرحلة الرابعة: السؤال النهائي -->
+    <section id="stage5" class="stage">
+        <div class="timer-container" id="timer5">هل تريد معرفة الحقيقة؟</div>
+        <p class="question-text">سأخبرك بكل شيء</p>
+        <div class="time-options">
+            <div class="time-option" data-answer="yes1">نعم</div>
+            <div class="time-option" data-answer="no">لا</div>
+        </div>
+        <button class="btn" id="submitFinalBtn">تأكيد الاختيار</button>
+        <div id="finalMessage" class="message"></div>
+        <div class="hint">بعض اللحظات تمر دون شهود… وهناك تبدأ الحقيقة.</div>
+    </section>
+
+    <!-- النهاية: كشف الحقيقة -->
+    <section id="stage6" class="stage">
+        <div class="reveal-container">
+            <div class="hidden-name" id="hiddenName">
+                <span class="miki-text">M</span>
+                <span class="miki-text">I</span>
+                <span class="miki-text">C</span>
+                <span class="miki-text">K</span>
+                <span class="miki-text">E</span>
+                <span class="miki-text">Y</span>
+            </div>
+        </div>
+        <p class="final-message">لقد كنت قريبًا طوال الوقت</p>
+<div class="hint">سأتواصل معك قريبًا…</div>
+
+    </section>
+
+    <!-- عناصر الصوت -->
+    <audio id="heartbeatSound" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-1190.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="staticSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-static-electricity-1001.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="mysterySound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-mystery-whoosh-1125.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // عناصر DOM
+        const stages = document.querySelectorAll('.stage');
+        const startBtn = document.getElementById('startBtn');
+        const submitTextBtn = document.getElementById('submitTextBtn');
+        const submitMemoryBtn = document.getElementById('submitMemoryBtn');
+        const submitTimeBtn = document.getElementById('submitTimeBtn');
+        const submitFinalBtn = document.getElementById('submitFinalBtn');
+        const textAnswer = document.getElementById('textAnswer');
+        const memoryAnswer = document.getElementById('memoryAnswer');
+        const textMessage = document.getElementById('textMessage');
+        const memoryMessage = document.getElementById('memoryMessage');
+        const timeMessage = document.getElementById('timeMessage');
+        const finalMessage = document.getElementById('finalMessage');
+        const timeOptions = document.querySelectorAll('.time-option');
+        const hiddenName = document.getElementById('hiddenName');
+        const shareBtn = document.getElementById('shareBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const progress = document.getElementById('progress');
+        const timer4 = document.getElementById('timer4');
+        const timer5 = document.getElementById('timer5');
+        
+        // عناصر الصوت
+        const heartbeatSound = document.getElementById('heartbeatSound');
+        const staticSound = document.getElementById('staticSound');
+        const mysterySound = document.getElementById('mysterySound');
+        
+        // متغيرات التطبيق
+        let currentStage = 1;
+        let selectedTime = null;
+        let selectedAnswer = null;
+        let timerInterval;
+        
+        // تهيئة الصوت
+        heartbeatSound.volume = 0.2;
+        staticSound.volume = 0.3;
+        mysterySound.volume = 0.4;
+        
+        // تحديث شريط التقدم
+        function updateProgress() {
+            const totalStages = 6;
+            const progressPercentage = (currentStage / totalStages) * 100;
+            progress.style.width = `${progressPercentage}%`;
+        }
+        
+        // الانتقال بين المراحل
+        function goToStage(stageNumber) {
+            stages.forEach(stage => {
+                stage.classList.remove('active');
+            });
+            
+            document.getElementById(`stage${stageNumber}`).classList.add('active');
+            currentStage = stageNumber;
+            updateProgress();
+            
+            // تشغيل صوت غامض عند الانتقال
+            mysterySound.currentTime = 0;
+            mysterySound.play().catch(e => console.log("لم يتم تشغيل الصوت بسبب سياسة المتصفح"));
+            
+            // تشغيل صوت ثابت بعد الصوت الغامض
+            setTimeout(() => {
+                staticSound.currentTime = 0;
+                staticSound.play().catch(e => console.log("لم يتم تشغيل الصوت بسبب سياسة المتصفح"));
+            }, 500);
+            
+            // إذا كنا في المرحلة الرابعة، ابدأ العد التنازلي
+            if (stageNumber === 4) {
+                startTimer(timer4);
+            }
+            
+            // إذا كنا في المرحلة الأخيرة، كشف الاسم
+            if (stageNumber === 6) {
+                setTimeout(() => {
+                    hiddenName.classList.add('revealed-name');
+                }, 1000);
+                
+                // إيقاف صوت دقات القلب في النهاية
+                heartbeatSound.pause();
+            }
+        }
+        
+        // بدء اللعبة
+        startBtn.addEventListener('click', () => {
+            goToStage(2);
+            // بدء صوت دقات القلب
+            heartbeatSound.play().catch(e => console.log("لم يتم تشغيل الصوت بسبب سياسة المتصفح"));
+        });
+        
+        // المرحلة الأولى: التحقق من إجابة النص
+        submitTextBtn.addEventListener('click', checkTextAnswer);
+        textAnswer.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkTextAnswer();
+        });
+        
+        function checkTextAnswer() {
+            const answer = textAnswer.value.trim().toLowerCase();
+            const correctAnswers = ['نعم','نعم، عدت بكامل قواي','لقد عدت','الوعي عاد','استعدت وعيي بالكامل','ذكرياتي عادت','أستطيع التذكر','نعم أتذكر','أتذكر الآن','ذاكرتي عادت'];
+            
+            if (correctAnswers.includes(answer)) {
+                textMessage.textContent = "صحيح! لقد بدأت تتذكر… الذكريات القديمة تتسلل شيئًا فشيئًا، ويمكنك التقدم إلى المرحلة التالية.";
+                textMessage.className = "message success";
+                setTimeout(() => goToStage(3), 1500);
+            } else {
+                textMessage.textContent = "الإجابة خاطئة. لا يزال أثر الغموض باقٍ… حاول مرة أخرى.";
+                textMessage.className = "message error";
+                // تأثير اهتزاز عند الخطأ
+                textAnswer.style.animation = 'shake 0.5s';
+                setTimeout(() => textAnswer.style.animation = '', 500);
+            }
+        }
+        
+        // المرحلة الثانية: التحقق من إجابة الذاكرة
+        submitMemoryBtn.addEventListener('click', checkMemoryAnswer);
+        memoryAnswer.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkMemoryAnswer();
+        });
+        
+        function checkMemoryAnswer() {
+            const answer = memoryAnswer.value.trim().toLowerCase();
+            const correctAnswers = ['مجنون','mickey','miki','شخص','ميكي','صديق','عدو','mic'];
+            
+            if (correctAnswers.includes(answer)) {
+                memoryMessage.textContent = "صحيح! الذاكرة تعود إليك شيئًا فشيئًا. تقدم إلى المرحلة التالية.";
+                memoryMessage.className = "message success";
+                setTimeout(() => goToStage(4), 1500);
+            } else {
+                memoryMessage.textContent = "ليس هذا ما رأيته. حاول أن تتذكر مرة أخرى.";
+                memoryMessage.className = "message error";
+                // تأثير اهتزاز عند الخطأ
+                memoryAnswer.style.animation = 'shake 0.5s';
+                setTimeout(() => memoryAnswer.style.animation = '', 500);
+            }
+        }
+        
+        // المرحلة الثالثة: اختيار الوقت
+        let stage4Selected = null;
+        timeOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // إعادة تعيين التحديد لجميع الخيارات
+                document.querySelectorAll('#stage4 .time-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                stage4Selected = this.getAttribute('data-time');
+            });
+        });
+        
+        // زر تأكيد اختيار الوقت للمرحلة الثالثة
+        submitTimeBtn.addEventListener('click', () => {
+            if (!stage4Selected) {
+                timeMessage.textContent = "يجب اختيار وقت أولاً";
+                timeMessage.className = "message error";
+                return;
+            }
+            
+            if (stage4Selected === 'dawn') {
+                timeMessage.textContent = "صحيح. بعد عودتك إلى MT بدأت الذكريات بالعودة إليك.";
+                timeMessage.className = "message success";
+                clearInterval(timerInterval);
+                setTimeout(() => goToStage(5), 2000);
+            } else {
+                timeMessage.textContent = "ليس هذا الوقت الصحيح. فكر في اللحظة التي عادت فيها الذكريات.";
+                timeMessage.className = "message error";
+            }
+        });
+        
+        // المرحلة الرابعة: السؤال النهائي
+        let stage5Selected = null;
+        document.querySelectorAll('#stage5 .time-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // إعادة تعيين التحديد لجميع الخيارات
+                document.querySelectorAll('#stage5 .time-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                stage5Selected = this.getAttribute('data-answer');
+            });
+        });
+        
+        // زر تأكيد الاختيار للمرحلة الرابعة
+        submitFinalBtn.addEventListener('click', () => {
+            if (!stage5Selected) {
+                finalMessage.textContent = "يجب اختيار إجابة أولاً";
+                finalMessage.className = "message error";
+                return;
+            }
+            
+            if (stage5Selected === 'yes1') {
+                finalMessage.textContent = "صحيح! أنت الآن جاهز لمعرفة الحقيقة كاملة.";
+                finalMessage.className = "message success";
+                setTimeout(() => goToStage(6), 1500);
+            } else if (stage5Selected === 'no') {
+                finalMessage.textContent = "لقد اخترت الهروب من الحقيقة... ولكنها ستلاحقك أينما ذهبت.";
+                finalMessage.className = "message error";
+                setTimeout(() => goToStage(6), 2000);
+            }
+        });
+        
+        // عدّاد زمني
+        function startTimer(timerElement) {
+            // تعيين الوقت إلى 23:47:15 (وقت غامض)
+            let hours = 23;
+            let minutes = 47;
+            let seconds = 15;
+            
+            function updateTimer() {
+                seconds++;
+                if (seconds >= 60) {
+                    seconds = 0;
+                    minutes++;
+                    if (minutes >= 60) {
+                        minutes = 0;
+                        hours++;
+                        if (hours >= 24) {
+                            hours = 0;
+                        }
+                    }
+                }
+                
+                const timeString = 
+                    String(hours).padStart(2, '0') + ':' + 
+                    String(minutes).padStart(2, '0') + ':' + 
+                    String(seconds).padStart(2, '0');
+                
+                timerElement.textContent = timeString;
+            }
+            
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+        
+        // زر المشاركة
+        shareBtn.addEventListener('click', () => {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'لغز الذاكرة المفقودة',
+                    text: 'هل تستطيع حل لغز الذاكرة المفقودة واستعادة وعيك؟',
+                    url: window.location.href
+                });
+            } else {
+                // نسخ الرابط إذا لم يكن Web Share API مدعومًا
+                navigator.clipboard.writeText(window.location.href)
+                    .then(() => {
+                        alert('تم نسخ رابط الموقع! شاركه الآن مع أصدقائك ليروا إن كانوا يستطيعون استعادة ذاكرتهم.');
+                    });
+            }
+        });
+        
+        // زر إعادة المحاولة
+        restartBtn.addEventListener('click', () => {
+            // إعادة تعيين كل شيء
+            currentStage = 1;
+            stage4Selected = null;
+            stage5Selected = null;
+            textAnswer.value = '';
+            memoryAnswer.value = '';
+            textMessage.textContent = '';
+            memoryMessage.textContent = '';
+            timeMessage.textContent = '';
+            finalMessage.textContent = '';
+            
+            // إعادة تعيين التحديد
+            document.querySelectorAll('.time-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            clearInterval(timerInterval);
+            hiddenName.classList.remove('revealed-name');
+            heartbeatSound.pause();
+            heartbeatSound.currentTime = 0;
+            
+            goToStage(1);
+        });
+        
+        // تأثيرات إضافية
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            document.querySelector('.glitch-effect').style.transform = 
+                `translate(${x * 10}px, ${y * 10}px)`;
+        });
+        
+        // رسائل غامضة عشوائية عند الإجابات الخاطئة
+        const mysteryMessages = [
+            "الحقيقة أقرب مما تظن، لكنك لم تصل بعد.",
+            "ابحث في الزوايا المنسية من ذاكرتك.",
+            "ليس كل ما تذكره حقيقيًا، وليس كل ما تخفيه زائفًا.",
+            "الوقت كفيل بكشف كل شيء، لكن هل أنت مستعد؟",
+            "لقد كنت هنا من قبل، لكنك نسيت.",
+            "الذاكرة خادعة أحيانًا... حاول التركيز أكثر.",
+            "بعض الأجوبة تحتاج إلى شجاعة أكثر من ذكاء.",
+            "هل أنت متأكد من أنك تريد تذكر كل شيء؟"
+        ];
+        
+        // بدء التطبيق
+        updateProgress();
+        
+        // إضافة تأثير كتابة للنصوص الرئيسية
+        const typingElements = document.querySelectorAll('.riddle-text, .subtitle');
+        typingElements.forEach(el => {
+            const originalText = el.textContent;
+            el.textContent = '';
+            
+            let i = 0;
+            const typingInterval = setInterval(() => {
+                if (i < originalText.length) {
+                    el.textContent += originalText.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typingInterval);
+                }
+            }, 40);
+        });
+        
+        // تأثير عشوائي لومضات على الشاشة
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                document.body.style.backgroundColor = '#1a0a2a';
+                setTimeout(() => {
+                    document.body.style.backgroundColor = '';
+                }, 100);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
