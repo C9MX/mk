@@ -510,28 +510,47 @@
     <section id="stage6" class="stage">
         <div class="reveal-container">
             <div class="hidden-name" id="hiddenName">
-                <span class="miki-text">M</span>
-                <span class="miki-text">I</span>
-                <span class="miki-text">C</span>
-                <span class="miki-text">K</span>
-                <span class="miki-text">E</span>
                 <span class="miki-text">Y</span>
+                <span class="miki-text">E</span>
+                <span class="miki-text">K</span>
+                <span class="miki-text">C</span>
+                <span class="miki-text">I</span>
+                <span class="miki-text">M</span>
             </div>
         </div>
         <p class="final-message">لقد كنت قريبًا طوال الوقت</p>
-<div class="hint">سأتواصل معك قريبًا…</div>
-
+        <div class="hint" style="color: #a1000096;">سأتواصل معك قريبًا…</div>
     </section>
 
     <!-- عناصر الصوت -->
+    <!-- صوت دقات القلب - يبدأ من المرحلة الأولى ويستمر حتى النهاية -->
     <audio id="heartbeatSound" loop>
-        <source src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-1190.mp3" type="audio/mpeg">
+        <source src="heartbeatSound.mp4" type="audio/mp4">
     </audio>
+    
+    <!-- صوت ثابت - يستخدم في النهاية فقط -->
     <audio id="staticSound">
-        <source src="https://assets.mixkit.co/sfx/preview/mixkit-static-electricity-1001.mp3" type="audio/mpeg">
+        <source src="staticSound.mp4" type="audio/mp4">
     </audio>
+    
+    <!-- صوت غامض - يستخدم في انتقالات المراحل -->
     <audio id="mysterySound">
-        <source src="https://assets.mixkit.co/sfx/preview/mixkit-mystery-whoosh-1125.mp3" type="audio/mpeg">
+        <source src="mysterySound.mp4" type="audio/mp4">
+    </audio>
+    
+    <!-- صوت تأكيد - عند الإجابات الصحيحة -->
+    <audio id="successSound">
+        <source src="successSound.mp4" type="audio/mp4">
+    </audio>
+    
+    <!-- صوت خطأ - عند الإجابات الخاطئة -->
+    <audio id="errorSound">
+        <source src="successSound.mp4" type="audio/mp4">
+    </audio>
+    
+    <!-- صوت كشف الحقيقة - في المرحلة الأخيرة -->
+    <audio id="revealSound" loop>
+        <source src="revealSound.mp4" type="audio/mp4">
     </audio>
 
     <script>
@@ -550,8 +569,6 @@
         const finalMessage = document.getElementById('finalMessage');
         const timeOptions = document.querySelectorAll('.time-option');
         const hiddenName = document.getElementById('hiddenName');
-        const shareBtn = document.getElementById('shareBtn');
-        const restartBtn = document.getElementById('restartBtn');
         const progress = document.getElementById('progress');
         const timer4 = document.getElementById('timer4');
         const timer5 = document.getElementById('timer5');
@@ -560,17 +577,63 @@
         const heartbeatSound = document.getElementById('heartbeatSound');
         const staticSound = document.getElementById('staticSound');
         const mysterySound = document.getElementById('mysterySound');
+        const successSound = document.getElementById('successSound');
+        const errorSound = document.getElementById('errorSound');
+        const revealSound = document.getElementById('revealSound');
         
         // متغيرات التطبيق
         let currentStage = 1;
-        let selectedTime = null;
-        let selectedAnswer = null;
+        let stage4Selected = null;
+        let stage5Selected = null;
         let timerInterval;
+        let isHeartbeatPlaying = false;
+        let isRevealSoundPlaying = false;
         
         // تهيئة الصوت
-        heartbeatSound.volume = 0.2;
-        staticSound.volume = 0.3;
-        mysterySound.volume = 0.4;
+        function initializeSounds() {
+            heartbeatSound.volume = 0.1;
+            staticSound.volume = 0.1;
+            mysterySound.volume = 0.1;
+            successSound.volume = 0.1;
+            errorSound.volume = 0.1;
+            revealSound.volume = 0.1;
+        }
+        
+        // تشغيل صوت دقات القلب
+        function playHeartbeat() {
+            if (!isHeartbeatPlaying) {
+                heartbeatSound.currentTime = 0;
+                heartbeatSound.play().catch(e => console.log("لم يتم تشغيل صوت القلب بسبب سياسة المتصفح"));
+                isHeartbeatPlaying = true;
+            }
+        }
+        
+        // إيقاف صوت دقات القلب
+        function stopHeartbeat() {
+            if (isHeartbeatPlaying) {
+                heartbeatSound.pause();
+                heartbeatSound.currentTime = 0;
+                isHeartbeatPlaying = false;
+            }
+        }
+        
+        // تشغيل صوت كشف الحقيقة
+        function playRevealSound() {
+            if (!isRevealSoundPlaying) {
+                revealSound.currentTime = 0;
+                revealSound.play().catch(e => console.log("لم يتم تشغيل صوت الكشف بسبب سياسة المتصفح"));
+                isRevealSoundPlaying = true;
+            }
+        }
+        
+        // إيقاف صوت كشف الحقيقة
+        function stopRevealSound() {
+            if (isRevealSoundPlaying) {
+                revealSound.pause();
+                revealSound.currentTime = 0;
+                isRevealSoundPlaying = false;
+            }
+        }
         
         // تحديث شريط التقدم
         function updateProgress() {
@@ -589,37 +652,53 @@
             currentStage = stageNumber;
             updateProgress();
             
-            // تشغيل صوت غامض عند الانتقال
+            // تشغيل صوت غامض عند الانتقال بين المراحل
             mysterySound.currentTime = 0;
-            mysterySound.play().catch(e => console.log("لم يتم تشغيل الصوت بسبب سياسة المتصفح"));
+            mysterySound.play().catch(e => console.log("لم يتم تشغيل الصوت الغامض"));
             
-            // تشغيل صوت ثابت بعد الصوت الغامض
-            setTimeout(() => {
-                staticSound.currentTime = 0;
-                staticSound.play().catch(e => console.log("لم يتم تشغيل الصوت بسبب سياسة المتصفح"));
-            }, 500);
+            // إذا كنا في المرحلة الأولى، نبدأ صوت دقات القلب
+            if (stageNumber === 2) {
+                playHeartbeat();
+            }
             
             // إذا كنا في المرحلة الرابعة، ابدأ العد التنازلي
             if (stageNumber === 4) {
                 startTimer(timer4);
             }
             
-            // إذا كنا في المرحلة الأخيرة، كشف الاسم
+            // إذا كنا في المرحلة الأخيرة، كشف الاسم وتشغيل جميع الأصوات
             if (stageNumber === 6) {
+                // إيقاف صوت القلب
+                stopHeartbeat();
+                
+                // تشغيل صوت ثابت
                 setTimeout(() => {
-                    hiddenName.classList.add('revealed-name');
+                    staticSound.currentTime = 0;
+                    staticSound.play().catch(e => console.log("لم يتم تشغيل الصوت الثابت"));
+                }, 500);
+                
+                // تشغيل صوت كشف الحقيقة
+                setTimeout(() => {
+                    playRevealSound();
                 }, 1000);
                 
-                // إيقاف صوت دقات القلب في النهاية
-                heartbeatSound.pause();
+                // كشف الاسم
+                setTimeout(() => {
+                    hiddenName.classList.add('revealed-name');
+                }, 1800);
+                
+                // تشغيل صوت غامض إضافي
+                setTimeout(() => {
+                    mysterySound.currentTime = 0;
+                    mysterySound.play().catch(e => console.log("لم يتم تشغيل الصوت الغامض"));
+                }, 2500);
             }
         }
         
         // بدء اللعبة
         startBtn.addEventListener('click', () => {
+            initializeSounds();
             goToStage(2);
-            // بدء صوت دقات القلب
-            heartbeatSound.play().catch(e => console.log("لم يتم تشغيل الصوت بسبب سياسة المتصفح"));
         });
         
         // المرحلة الأولى: التحقق من إجابة النص
@@ -633,10 +712,18 @@
             const correctAnswers = ['نعم','نعم، عدت بكامل قواي','لقد عدت','الوعي عاد','استعدت وعيي بالكامل','ذكرياتي عادت','أستطيع التذكر','نعم أتذكر','أتذكر الآن','ذاكرتي عادت'];
             
             if (correctAnswers.includes(answer)) {
+                // تشغيل صوت النجاح
+                successSound.currentTime = 0;
+                successSound.play().catch(e => console.log("لم يتم تشغيل صوت النجاح"));
+                
                 textMessage.textContent = "صحيح! لقد بدأت تتذكر… الذكريات القديمة تتسلل شيئًا فشيئًا، ويمكنك التقدم إلى المرحلة التالية.";
                 textMessage.className = "message success";
                 setTimeout(() => goToStage(3), 1500);
             } else {
+                // تشغيل صوت الخطأ
+                errorSound.currentTime = 0;
+                errorSound.play().catch(e => console.log("لم يتم تشغيل صوت الخطأ"));
+                
                 textMessage.textContent = "الإجابة خاطئة. لا يزال أثر الغموض باقٍ… حاول مرة أخرى.";
                 textMessage.className = "message error";
                 // تأثير اهتزاز عند الخطأ
@@ -656,10 +743,18 @@
             const correctAnswers = ['مجنون','mickey','miki','شخص','ميكي','صديق','عدو','mic'];
             
             if (correctAnswers.includes(answer)) {
+                // تشغيل صوت النجاح
+                successSound.currentTime = 0;
+                successSound.play().catch(e => console.log("لم يتم تشغيل صوت النجاح"));
+                
                 memoryMessage.textContent = "صحيح! الذاكرة تعود إليك شيئًا فشيئًا. تقدم إلى المرحلة التالية.";
                 memoryMessage.className = "message success";
                 setTimeout(() => goToStage(4), 1500);
             } else {
+                // تشغيل صوت الخطأ
+                errorSound.currentTime = 0;
+                errorSound.play().catch(e => console.log("لم يتم تشغيل صوت الخطأ"));
+                
                 memoryMessage.textContent = "ليس هذا ما رأيته. حاول أن تتذكر مرة أخرى.";
                 memoryMessage.className = "message error";
                 // تأثير اهتزاز عند الخطأ
@@ -669,9 +764,13 @@
         }
         
         // المرحلة الثالثة: اختيار الوقت
-        let stage4Selected = null;
-        timeOptions.forEach(option => {
+        document.querySelectorAll('#stage4 .time-option').forEach(option => {
             option.addEventListener('click', function() {
+                // تشغيل صوت نقر خفيف
+                mysterySound.currentTime = 0;
+                mysterySound.volume = 0.1;
+                mysterySound.play().catch(e => console.log("لم يتم تشغيل صوت النقر"));
+                
                 // إعادة تعيين التحديد لجميع الخيارات
                 document.querySelectorAll('#stage4 .time-option').forEach(opt => {
                     opt.classList.remove('selected');
@@ -684,26 +783,42 @@
         // زر تأكيد اختيار الوقت للمرحلة الثالثة
         submitTimeBtn.addEventListener('click', () => {
             if (!stage4Selected) {
+                // تشغيل صوت الخطأ
+                errorSound.currentTime = 0;
+                errorSound.play().catch(e => console.log("لم يتم تشغيل صوت الخطأ"));
+                
                 timeMessage.textContent = "يجب اختيار وقت أولاً";
                 timeMessage.className = "message error";
                 return;
             }
             
             if (stage4Selected === 'dawn') {
+                // تشغيل صوت النجاح
+                successSound.currentTime = 0;
+                successSound.play().catch(e => console.log("لم يتم تشغيل صوت النجاح"));
+                
                 timeMessage.textContent = "صحيح. بعد عودتك إلى MT بدأت الذكريات بالعودة إليك.";
                 timeMessage.className = "message success";
                 clearInterval(timerInterval);
                 setTimeout(() => goToStage(5), 2000);
             } else {
+                // تشغيل صوت الخطأ
+                errorSound.currentTime = 0;
+                errorSound.play().catch(e => console.log("لم يتم تشغيل صوت الخطأ"));
+                
                 timeMessage.textContent = "ليس هذا الوقت الصحيح. فكر في اللحظة التي عادت فيها الذكريات.";
                 timeMessage.className = "message error";
             }
         });
         
         // المرحلة الرابعة: السؤال النهائي
-        let stage5Selected = null;
         document.querySelectorAll('#stage5 .time-option').forEach(option => {
             option.addEventListener('click', function() {
+                // تشغيل صوت نقر خفيف
+                mysterySound.currentTime = 0;
+                mysterySound.volume = 0.1;
+                mysterySound.play().catch(e => console.log("لم يتم تشغيل صوت النقر"));
+                
                 // إعادة تعيين التحديد لجميع الخيارات
                 document.querySelectorAll('#stage5 .time-option').forEach(opt => {
                     opt.classList.remove('selected');
@@ -716,16 +831,34 @@
         // زر تأكيد الاختيار للمرحلة الرابعة
         submitFinalBtn.addEventListener('click', () => {
             if (!stage5Selected) {
+                // تشغيل صوت الخطأ
+                errorSound.currentTime = 0;
+                errorSound.play().catch(e => console.log("لم يتم تشغيل صوت الخطأ"));
+                
                 finalMessage.textContent = "يجب اختيار إجابة أولاً";
                 finalMessage.className = "message error";
                 return;
             }
             
             if (stage5Selected === 'yes1') {
+                // تشغيل صوت النجاح
+                successSound.currentTime = 0;
+                successSound.play().catch(e => console.log("لم يتم تشغيل صوت النجاح"));
+                
                 finalMessage.textContent = "صحيح! أنت الآن جاهز لمعرفة الحقيقة كاملة.";
                 finalMessage.className = "message success";
                 setTimeout(() => goToStage(6), 1500);
             } else if (stage5Selected === 'no') {
+                // تشغيل صوت خطأ مع صوت غامض
+                errorSound.currentTime = 0;
+                errorSound.play().catch(e => console.log("لم يتم تشغيل صوت الخطأ"));
+                
+                mysterySound.currentTime = 0;
+                mysterySound.volume = 0.3;
+                setTimeout(() => {
+                    mysterySound.play().catch(e => console.log("لم يتم تشغيل الصوت الغامض"));
+                }, 300);
+                
                 finalMessage.textContent = "لقد اخترت الهروب من الحقيقة... ولكنها ستلاحقك أينما ذهبت.";
                 finalMessage.className = "message error";
                 setTimeout(() => goToStage(6), 2000);
@@ -765,25 +898,8 @@
             timerInterval = setInterval(updateTimer, 1000);
         }
         
-        // زر المشاركة
-        shareBtn.addEventListener('click', () => {
-            if (navigator.share) {
-                navigator.share({
-                    title: 'لغز الذاكرة المفقودة',
-                    text: 'هل تستطيع حل لغز الذاكرة المفقودة واستعادة وعيك؟',
-                    url: window.location.href
-                });
-            } else {
-                // نسخ الرابط إذا لم يكن Web Share API مدعومًا
-                navigator.clipboard.writeText(window.location.href)
-                    .then(() => {
-                        alert('تم نسخ رابط الموقع! شاركه الآن مع أصدقائك ليروا إن كانوا يستطيعون استعادة ذاكرتهم.');
-                    });
-            }
-        });
-        
-        // زر إعادة المحاولة
-        restartBtn.addEventListener('click', () => {
+        // زر إعادة المحاولة (لنستخدم زر البدء كنوع من إعادة المحاولة)
+        startBtn.addEventListener('dblclick', () => {
             // إعادة تعيين كل شيء
             currentStage = 1;
             stage4Selected = null;
@@ -800,10 +916,17 @@
                 opt.classList.remove('selected');
             });
             
+            // إيقاف جميع الأصوات
             clearInterval(timerInterval);
             hiddenName.classList.remove('revealed-name');
+            stopHeartbeat();
+            stopRevealSound();
             heartbeatSound.pause();
             heartbeatSound.currentTime = 0;
+            staticSound.pause();
+            staticSound.currentTime = 0;
+            revealSound.pause();
+            revealSound.currentTime = 0;
             
             goToStage(1);
         });
@@ -817,19 +940,8 @@
                 `translate(${x * 10}px, ${y * 10}px)`;
         });
         
-        // رسائل غامضة عشوائية عند الإجابات الخاطئة
-        const mysteryMessages = [
-            "الحقيقة أقرب مما تظن، لكنك لم تصل بعد.",
-            "ابحث في الزوايا المنسية من ذاكرتك.",
-            "ليس كل ما تذكره حقيقيًا، وليس كل ما تخفيه زائفًا.",
-            "الوقت كفيل بكشف كل شيء، لكن هل أنت مستعد؟",
-            "لقد كنت هنا من قبل، لكنك نسيت.",
-            "الذاكرة خادعة أحيانًا... حاول التركيز أكثر.",
-            "بعض الأجوبة تحتاج إلى شجاعة أكثر من ذكاء.",
-            "هل أنت متأكد من أنك تريد تذكر كل شيء؟"
-        ];
-        
         // بدء التطبيق
+        initializeSounds();
         updateProgress();
         
         // إضافة تأثير كتابة للنصوص الرئيسية
@@ -858,6 +970,18 @@
                 }, 100);
             }
         }, 3000);
+        
+        // تلميح مزدوج النقر لإعادة البدء
+        document.addEventListener('DOMContentLoaded', function() {
+            const stage1 = document.getElementById('stage1');
+            const hint = document.createElement('div');
+            hint.className = 'hint';
+            hint.style.marginTop = '1rem';
+            hint.style.fontSize = '0.8rem';
+            hint.style.opacity = '0.7';
+            hint.textContent = 'ملاحظة: انقر نقرتين على زر "ابدأ الرحلة" لإعادة اللعبة من البداية';
+            stage1.appendChild(hint);
+        });
     </script>
 </body>
 </html>
